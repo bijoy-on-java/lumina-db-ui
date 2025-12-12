@@ -1,0 +1,33 @@
+1764020610238|47|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select @@version|select @@version
+1764020610326|65|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select db_name()|select db_name()
+1764020622426|49|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|SELECT * FROM sysobjects WHERE type = "U" ORDER BY name|SELECT * FROM sysobjects WHERE type = "U" ORDER BY name
+1764020635729|1042|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select * from booking|select * from booking
+1764020732622|46|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select @@version|select @@version
+1764020732662|39|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select db_name()|select db_name()
+1764020917279|25|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select @@version|select @@version
+1764020917313|33|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select db_name()|select db_name()
+1764020937331|48|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|SELECT * FROM sysobjects WHERE type = "U" ORDER BY name|SELECT * FROM sysobjects WHERE type = "U" ORDER BY name
+1764020956819|27|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|SELECT * FROM sysobjects WHERE type = "booking" ORDER BY name|SELECT * FROM sysobjects WHERE type = "booking" ORDER BY name
+1764020999558|49|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select top 1 * from booking|select top 1 * from booking
+1764021085341|143|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select top 100 * from booking|select top 100 * from booking
+1764021093483|199|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select top 10000 * from booking|select top 10000 * from booking
+1764021124810|84|statement|connection 1|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select * from booking where booking_id=2000|select * from booking where booking_id=2000
+1764022145425|35|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select @@spid|select @@spid
+1764022154985|39|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select @@spid|select @@spid
+1764022166128|81|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|kill 2323|kill 2323
+1764022183942|34|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select * from booking where booking_id=2000|select * from booking where booking_id=2000
+1764022194599|35|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select @@spid|select @@spid
+1764022194664|62|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|kill 2323|kill 2323
+1764022194696|29|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select * from booking where booking_id=2000|select * from booking where booking_id=2000
+1764022206222|28|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select @@spid|select @@spid
+1764022206260|36|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|kill 2323|kill 2323
+1764022206293|31|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select * from booking|select * from booking
+1764022290599|45|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select @@spid|select @@spid
+1764022290660|58|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|kill 2323|kill 2323
+1764022290901|237|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select top 1000 * from booking|select top 1000 * from booking
+1764022300978|34|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select @@spid|select @@spid
+1764022301011|31|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|kill 2323|kill 2323
+1764022301048|34|statement|connection 0|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select top 10000 * from booking|select top 10000 * from booking
+1764022386400|30|statement|connection 4|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select top 10000 * from booking|select top 10000 * from booking
+1764022408422|38|statement|connection 4|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select top 10000 * from booking|select top 10000 * from booking
+1764022419376|37|statement|connection 4|url jdbc:p6spy:sybase:Tds:aulumdev1ds:5000/dev1_au?CHARSET=utf8|select top 10000 * from booking|select top 10000 * from booking

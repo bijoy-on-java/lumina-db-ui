@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Table Structure</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; }
+        .container { max-width: 700px; margin-top: 40px; }
+        pre { background: #23272b; color: #f8f8f2; padding: 1em; border-radius: 6px; }
+    </style>
+</head>
+<body>
+<div id="app" class="container shadow p-4 bg-white rounded">
+    <h2 class="mb-4">View Table Structure</h2>
+    <div class="mb-3">
+        <select class="form-select mb-2" v-model="selectedDatabase">
+            <option v-for="db in availableDatabases" :key="db" :value="db">{{ db }}</option>
+        </select>
+        <input type="text" class="form-control mb-2" v-model="tableSearch" placeholder="Type to search table..." hidden>
+        <select class="form-select" v-model="selectedTable" @change="fetchTableStructure">
+            <option value="">Select table</option>
+            <option v-for="t in filteredTables" :key="t" :value="t">{{ t }}</option>
+        </select>
+    </div>
+    <div v-if="tableStructure" class="mt-4">
+        <label class="form-label">Table Structure/ Constraints:</label>
+        <pre>{{ tableStructure }}</pre>
+    </div>
+    <div v-else-if="selectedTable" class="alert alert-info mt-4">
+        No structure found for this table.
+    </div>
+</div>
+<script src="https://unpkg.com/vue@3.3.7/dist/vue.global.prod.js"></script>
+<script>
+    const { createApp, ref, computed, watch } = Vue;
+    createApp({
+        setup() {
+            const availableDatabases = ref([]);
+            const selectedDatabase = ref('');
+            const availableTables = ref([]);
+            const tableSearch = ref('');
+            const selectedTable = ref('');
+            const tableStructure = ref('');
+
+            // Load databases on mount
+            fetch('/api/databases')
+                .then(r => r.json())
+                .then(data => {
+                    availableDatabases.value = data;
+                    if (data.length > 0) {
+                        selectedDatabase.value = data[0];
+                    }
+                });
+
+            // Watch for database change and load tables
+            watch(selectedDatabase, (db) => {
+                if (!db) return;
+                fetch(`/api/tables?database=${encodeURIComponent(db)}`)
+                    .then(r => r.json())
+                    .then(data => availableTables.value = data);
+                selectedTable.value = '';
+                tableStructure.value = '';
+            }, { immediate: true });
+
+            const filteredTables = computed(() =>
+                availableTables.value.filter(t =>
+                    t.toLowerCase().includes(tableSearch.value.toLowerCase())
+                )
+            );
+
+            const fetchTableStructure = async () => {
+                tableStructure.value = '';
+                if (!selectedTable.value || !selectedDatabase.value) return;
+                try {
+                    const resp = await fetch(`/api/table/structure?database=${encodeURIComponent(selectedDatabase.value)}&table=${encodeURIComponent(selectedTable.value)}`);
+                    if (!resp.ok) throw new Error(await resp.text());
+                    tableStructure.value = await resp.text();
+                } catch (err) {
+                    tableStructure.value = '';
+                }
+            };
+
+            return {
+                availableDatabases,
+                selectedDatabase,
+                tableSearch,
+                selectedTable,
+                tableStructure,
+                filteredTables,
+                fetchTableStructure
+            };
+        }
+    }).mount("#app");
+</script>
+
+</body>
+</html>

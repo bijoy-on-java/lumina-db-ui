@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Database Query Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/theme/darcula.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/addon/hint/show-hint.min.css">
+    <style>
+        .result-table th, .result-table td {
+            max-width: 180px;
+            max-height: 2.5em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 0.3rem 0.5rem;
+            vertical-align: middle;
+        }
+        .tab-content {
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+<div id="app" class="container-fluid py-4">
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item" v-for="(tab, idx) in tabs" :key="tab.name" role="presentation">
+            <button class="nav-link" :class="{active: activeTab === idx}" @click="activeTab = idx" type="button" role="tab">
+                {{ tab.name }}
+            </button>
+        </li>
+    </ul>
+    <div class="tab-content">
+        <div v-show="activeTab === 0">
+            <!-- SQL Tool (original content) -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1 class="display-5 mb-4">Lumina Database Query Tool</h1>
+                    <div class="card shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">SQL Query</h5>
+                            <div class="d-flex align-items-center">
+                                <div class="me-3 database-selector">
+                                    <select class="form-select form-select-sm" v-model="selectedDatabase" @change="switchDatabase">
+                                        <option v-for="db in availableDatabases" :key="db" :value="db">{{ db }}</option>
+                                    </select>
+                                </div>
+                                <span v-if="databaseInfo" class="text-muted me-3">
+            <small>{{ databaseInfo.database }} ({{ databaseInfo.version?.split('\n')[0] }})</small>
+        </span>
+                                <button class="btn btn-sm btn-outline-primary" @click="getDatabaseInfo">
+                                    <i class="bi bi-info-circle"></i> DB Info
+                                </button>
+                                <a href="view-table.html" class="btn btn-outline-secondary btn-sm ms-2" target="_blank">
+                                    <i class="bi bi-table"></i> View Table Structure
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <textarea id="sqlEditor"></textarea>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Max Rows</label>
+                                    <input type="number" class="form-control" v-model="maxRows" min="1">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Timeout (seconds)</label>
+                                    <input type="number" class="form-control" v-model="timeoutSeconds" min="1">
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end">
+                                    <button class="btn btn-primary w-100" @click="executeQuery" :disabled="loading">
+                                        <span v-if="loading" class="spinner-border spinner-border-sm me-2"></span>
+                                        Execute Query
+                                    </button>
+                                </div>
+                            </div>
+                            <div v-if="error" class="alert alert-danger">{{ error }}</div>
+                            <div v-if="result && !error" class="d-flex justify-content-between mb-2">
+                                <div class="text-muted">
+                                    <strong>{{ result.rowCount }}</strong> rows returned in
+                                    <strong>{{ result.executionTimeMs }}ms</strong>
+                                </div>
+                                <button class="btn btn-sm btn-outline-secondary" @click="downloadCsv">Download CSV</button>
+                            </div>
+                            <div v-if="result && result.data && result.data.length" class="table-responsive">
+                                <table class="table table-striped table-hover result-table">
+                                    <thead>
+                                    <tr>
+                                        <th v-for="col in result.columns" :key="col">{{ col }}</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr v-for="(row, ri) in result.data" :key="ri">
+                                        <td v-for="col in result.columns" :key="col" :title="formatValue(row[col])">
+                                            {{ formatValue(row[col]) }}
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div v-else-if="result && (!result.data || result.data.length === 0)"
+                                 class="alert alert-info">
+                                Query executed successfully, but no data was returned.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-show="activeTab === 1">
+            <div class="card shadow-sm">
+                <div class="card-header"><h5>View Table Structure</h5></div>
+                <div class="card-body">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                        <tr>
+                            <th>ID</th><th>Name</th><th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td>1</td><td>Alpha</td><td>Active</td></tr>
+                        <tr><td>2</td><td>Beta</td><td>Inactive</td></tr>
+                        <tr><td>3</td><td>Gamma</td><td>Active</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div v-show="activeTab === 2">
+            <div class="card shadow-sm">
+                <div class="card-header"><h5>View Stored Procedure</h5></div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li class="list-group-item">Item A</li>
+                        <li class="list-group-item">Item B</li>
+                        <li class="list-group-item">Item C</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div v-show="activeTab === 3">
+            <div class="card shadow-sm">
+                <div class="card-header"><h5>View Triggers</h5></div>
+                <div class="card-body">
+                    <p class="lead">This is some hardcoded dummy text for Tab 4.</p>
+                </div>
+            </div>
+        </div>
+        <div v-show="activeTab === 4">
+            <div class="card shadow-sm">
+                <div class="card-header"><h5>View Others</h5></div>
+                <div class="card-body">
+                    <div class="alert alert-info">No data available in this tab.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/vue@3.3.7/dist/vue.global.prod.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/addon/hint/sql-hint.min.js"></script>
+<script>
+    const {createApp, ref, onMounted, watch, nextTick} = Vue;
+    createApp({
+        setup() {
+            const tabs = ref([
+                {name: "SQL Tool"},
+                {name: "View Table"},
+                {name: "View SP"},
+                {name: "View Triggers"},
+                {name: "View Others"}
+            ]);
+            const activeTab = ref(0);
+
+            // --- SQL Tool state ---
+            const result = ref(null);
+            const error = ref(null);
+            const loading = ref(false);
+            const maxRows = ref(1000);
+            const timeoutSeconds = ref(30);
+            const databaseInfo = ref(null);
+            const availableDatabases = ref([]);
+            const selectedDatabase = ref('');
+            const availableTables = ref([]);
+            let editor = null;
+
+            const loadTables = async () => {
+                try {
+                    const response = await fetch(`/api/tables?database=${encodeURIComponent(selectedDatabase.value)}`);
+                    availableTables.value = await response.json();
+                    if (editor) {
+                        editor.setOption("hintOptions", {
+                            tables: Object.fromEntries(
+                                availableTables.value.map(t => [t, []])
+                            )
+                        });
+                    }
+                } catch (err) {
+                    availableTables.value = [];
+                }
+            };
+
+            const initializeEditor = () => {
+                const textarea = document.getElementById("sqlEditor");
+                if (!textarea) return;
+
+                if (editor) {
+                    // If editor already exists, just refresh it
+                    editor.refresh();
+                    return;
+                }
+
+                editor = CodeMirror.fromTextArea(textarea, {
+                    mode: "text/x-sql",
+                    theme: "darcula",
+                    lineNumbers: true,
+                    matchBrackets: true,
+                    autofocus: true,
+                    extraKeys: {
+                        "Ctrl-Enter": executeQuery,
+                        "Ctrl-Space": "autocomplete"
+                    },
+                    hintOptions: { tables: {} }
+                });
+                editor.setValue("select top 1 * from booking");
+                editor.on("inputRead", function (cm, change) {
+                    cm.showHint({completeSingle: false});
+                });
+                editor.on("focus", function (cm) {
+                    cm.showHint({completeSingle: false});
+                });
+            };
+
+            onMounted(() => {
+                initializeEditor();
+                loadDatabases();
+            });
+
+            // Watch for tab changes and refresh CodeMirror when returning to SQL Tool tab
+            watch(activeTab, async (newTab, oldTab) => {
+                if (newTab === 0) {
+                    await nextTick();
+                    // Multiple refresh attempts with different delays to ensure it works
+                    if (editor) {
+                        editor.refresh();
+                        setTimeout(() => editor.refresh(), 50);
+                        setTimeout(() => editor.refresh(), 100);
+                        setTimeout(() => editor.refresh(), 200);
+                    }
+                }
+            });
+
+            const loadDatabases = async () => {
+                try {
+                    const response = await fetch('/api/databases');
+                    availableDatabases.value = await response.json();
+                    if (availableDatabases.value.length) {
+                        const currentDb = await fetch('/api/currentDatabase');
+                        selectedDatabase.value = await currentDb.text();
+                        getDatabaseInfo();
+                        await loadTables();
+                    }
+                } catch (err) {
+                    error.value = "Unable to load databases";
+                }
+            };
+
+            const switchDatabase = async () => {
+                if (!selectedDatabase.value) return;
+                loading.value = true;
+                try {
+                    const formData = new FormData();
+                    formData.append("database", selectedDatabase.value);
+                    const resp = await fetch("/api/switchDatabase", {
+                        method: "POST",
+                        body: formData
+                    });
+                    if (!resp.ok) throw new Error(await resp.text());
+                    getDatabaseInfo();
+                    await loadTables();
+                    result.value = null;
+                } catch (err) {
+                    error.value = "Failed to switch database: " + err.message;
+                } finally {
+                    loading.value = false;
+                }
+            };
+
+            const executeQuery = async () => {
+                const sql = editor.getValue().trim();
+                if (!sql) return error.value = "Please enter a SQL query";
+                if (!sql.toLowerCase().startsWith("select"))
+                    return error.value = "Only SELECT queries are allowed";
+                loading.value = true;
+                error.value = null;
+                try {
+                    const resp = await fetch('/api/query/execute', {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({
+                            sql,
+                            maxRows: maxRows.value,
+                            timeoutSeconds: timeoutSeconds.value
+                        })
+                    });
+                    const data = await resp.json();
+                    if (data.error) error.value = data.error;
+                    else result.value = data;
+                } catch (err) {
+                    error.value = err.message;
+                } finally {
+                    loading.value = false;
+                }
+            };
+
+            const getDatabaseInfo = async () => {
+                try {
+                    const resp = await fetch('/api/query/info');
+                    const data = await resp.json();
+                    if (!data || data.error)
+                        throw new Error(data?.error || "Unable to read DB info");
+                    databaseInfo.value = data;
+                } catch (err) {
+                    error.value = err.message;
+                    databaseInfo.value = null;
+                }
+            };
+
+            const downloadCsv = () => {
+                if (!result.value?.data?.length) return;
+                const cols = result.value.columns;
+                let csv = cols.join(",") + "\n";
+                for (const r of result.value.data) {
+                    csv += cols.map(c => {
+                        const v = r[c] ?? "";
+                        return String(v).includes(",") ? `"${v}"` : v;
+                    }).join(",") + "\n";
+                }
+                const blob = new Blob([csv], {type: "text/csv"});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "results.csv";
+                a.click();
+            };
+
+            return {
+                tabs, activeTab,
+                result, error, loading,
+                maxRows, timeoutSeconds,
+                databaseInfo, availableDatabases,
+                selectedDatabase,
+                executeQuery, getDatabaseInfo,
+                loadDatabases, switchDatabase,
+                formatValue: v => v ?? "NULL",
+                downloadCsv
+            };
+        }
+    }).mount("#app");
+</script>
+</body>
+</html>
